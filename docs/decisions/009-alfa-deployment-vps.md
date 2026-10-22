@@ -56,10 +56,10 @@ Producción vive en `<RUTA_PRODUCCION>` y la controla `<USUARIO_ADMIN>` (con sud
 ### g) Datos de PostgreSQL en el volumen Docker `postgres_data`
 
 Los datos están en el volumen con nombre `postgres_data`, no en `<RUTA_PRODUCCION>`. **Aceptado para alfa.**
-**Pendiente:** política de respaldos (`pg_dump` programado) antes de cargar datos reales importados de Cashew.
+**ALFA-BACKUP = A**, decidido por Adrian el **2026-10-21**: `pg_dump -Fc` diario a las 03:30 de Lima, en una carpeta local del host fuera del repositorio y de Docker (`/var/backups/monetae`), carpetas `700`, archivos `600`, conservación de **7 diarios + 4 semanales** (domingo). Scripts, unidades systemd y procedimientos: [Respaldos de alfa](../backup-alfa.md). La instalación y la restauración de prueba en producción corresponden a `<USUARIO_ADMIN>` antes de cargar datos reales; los agentes solo prueban en desarrollo. **Copia fuera del VPS: pendiente**, sin implementar.
 
 ## Consecuencias
 
 - Solo el servicio `web` publica puerto, y solo `127.0.0.1:8090`. `db` y `api` no publican nada; en desarrollo se publican con `infra/docker-compose.dev.yml`.
 - Desplegar otra instancia exige otra carpeta, otro `.env`, otro puerto en loopback, otro proyecto de Compose (y con él otro volumen) y otro bloque en el Caddyfile.
-- Pendientes: confirmar la IP real (d), estrategia de beta (e) y respaldos (g). Están listados en `docs/STATUS.md` §5.
+- Pendientes: confirmar la IP real (d), estrategia de beta (e) e instalar/verificar los respaldos en producción (g); copia externa pospuesta. Están listados en `docs/STATUS.md` §5.
