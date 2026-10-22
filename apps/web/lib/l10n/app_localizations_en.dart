@@ -330,6 +330,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customBudget => 'Custom';
 
   @override
+  String get budgetDetailTitle => 'Budget details';
+
+  @override
+  String get budgetDetailLoansNotice =>
+      'Loan interest is included in the total, but not in this chart.';
+
+  @override
+  String get budgetDetailEmpty => 'No transactions in this period.';
+
+  @override
+  String budgetDetailForeignCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions in another currency',
+      one: '1 transaction in another currency',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get savingsGoal => 'Savings goal';
 
   @override

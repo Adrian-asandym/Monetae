@@ -8,10 +8,12 @@ final class TransactionFeed {
     this.categoryIds = const [],
     this.dateFrom,
     this.dateTo,
+    this.budgetId,
   });
   final List<String> categoryIds;
   final String? dateFrom;
   final String? dateTo;
+  final String? budgetId;
   final ApiClient api;
   final accounts = <String, AccountDto>{};
   final categories = <String, CategoryDto>{};
@@ -91,6 +93,7 @@ final class TransactionFeed {
       categoryIds: categoryIds,
       dateFrom: dateFrom,
       dateTo: dateTo,
+      budgetId: budgetId,
     );
     for (final item in page.items) {
       await _resolve(item.accountId, accounts, api.account);

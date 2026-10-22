@@ -127,6 +127,17 @@
   "weeklyBudget": "Semanal",
   "monthlyBudget": "Mensual",
   "customBudget": "Personalizado",
+  "budgetDetailTitle": "Detalle de presupuesto",
+  "budgetDetailLoansNotice": "Los intereses de préstamos se incluyen en el total, pero no en este gráfico.",
+  "budgetDetailEmpty": "Sin transacciones en este periodo.",
+  "budgetDetailForeignCount": "{count, plural, =1{1 transacción en otra moneda} other{{count} transacciones en otra moneda}}",
+  "@budgetDetailForeignCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "savingsGoal": "Objetivo de ahorro",
   "spendingGoal": "Objetivo de gasto",
   "goalComplete": "Completado",

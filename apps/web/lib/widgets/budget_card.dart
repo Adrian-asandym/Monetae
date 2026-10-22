@@ -17,10 +17,19 @@ import '../theme/monetae_theme.dart';
 import 'budget_progress.dart';
 
 class BudgetCard extends StatelessWidget {
-  const BudgetCard({super.key, required this.budget, this.today, this.onTap});
+  const BudgetCard({
+    super.key,
+    required this.budget,
+    this.today,
+    this.onTap,
+    this.showHistory = true,
+    this.perDayTextColor,
+  });
   final BudgetDto budget;
   final DateTime? today;
   final VoidCallback? onTap;
+  final bool showHistory;
+  final Color? perDayTextColor;
 
   @override
   Widget build(BuildContext context) {
@@ -111,18 +120,19 @@ class BudgetCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      shape: BoxShape.circle,
+                  if (showHistory)
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        shape: BoxShape.circle,
+                      ),
+                      child: IconButton(
+                        icon: const Icon(Icons.history, color: Colors.white),
+                        onPressed: () {}, // TODO(T-528): past budget history.
+                      ),
                     ),
-                    child: IconButton(
-                      icon: const Icon(Icons.history, color: Colors.white),
-                      onPressed: () {}, // Historial
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -176,7 +186,9 @@ class BudgetCard extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13,
-                          color: Colors.white.withValues(alpha: 0.5),
+                          color:
+                              perDayTextColor ??
+                              Colors.white.withValues(alpha: 0.5),
                         ),
                       );
                     },

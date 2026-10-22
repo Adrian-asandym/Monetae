@@ -716,6 +716,30 @@ abstract class AppLocalizations {
   /// **'Personalizado'**
   String get customBudget;
 
+  /// No description provided for @budgetDetailTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle de presupuesto'**
+  String get budgetDetailTitle;
+
+  /// No description provided for @budgetDetailLoansNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Los intereses de préstamos se incluyen en el total, pero no en este gráfico.'**
+  String get budgetDetailLoansNotice;
+
+  /// No description provided for @budgetDetailEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin transacciones en este periodo.'**
+  String get budgetDetailEmpty;
+
+  /// No description provided for @budgetDetailForeignCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 transacción en otra moneda} other{{count} transacciones en otra moneda}}'**
+  String budgetDetailForeignCount(int count);
+
   /// No description provided for @savingsGoal.
   ///
   /// In es, this message translates to:

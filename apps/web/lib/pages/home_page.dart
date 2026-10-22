@@ -20,6 +20,7 @@ import '../widgets/transaction_card_list.dart';
 import 'add_account_page.dart';
 import 'add_goal_page.dart';
 import 'add_budget_page.dart';
+import 'budget_detail_page.dart';
 import 'category_detail_page.dart';
 import 'edit_home_page.dart';
 import 'new_transaction_page.dart';
@@ -152,6 +153,16 @@ class _HomePageState extends State<HomePage> {
         builder: (budgets) => BudgetCardList(
           budgets: budgets,
           today: _today,
+          onSelected: (budget) => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => BudgetDetailPage(
+                session: session,
+                budgetId: budget.id,
+                today: _today,
+                animate: widget.animate,
+              ),
+            ),
+          ),
           onCreate: () async {
             final created = await Navigator.of(context).push<bool>(
               MaterialPageRoute(

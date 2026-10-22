@@ -7,14 +7,17 @@ import '../api/home_controller.dart';
 import '../data/api_dtos.dart';
 import '../l10n/app_localizations.dart';
 import '../presentation/clock.dart';
+import '../session/session_controller.dart';
 import '../widgets/budget_goal_lists.dart';
 import '../widgets/home_block_view.dart';
 import 'add_budget_page.dart';
+import 'budget_detail_page.dart';
 
 class BudgetsPage extends StatefulWidget {
-  const BudgetsPage({super.key, required this.api, this.today});
+  const BudgetsPage({super.key, required this.api, this.today, this.session});
   final ApiClient api;
   final DateTime? today;
+  final SessionController? session;
   @override
   State<BudgetsPage> createState() => _BudgetsPageState();
 }
@@ -63,6 +66,20 @@ class _BudgetsPageState extends State<BudgetsPage> {
               builder: (budgets) => BudgetCardList(
                 budgets: budgets,
                 axis: Axis.vertical,
+                onSelected: widget.session == null
+                    ? null
+                    : (budget) async {
+                        await Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => BudgetDetailPage(
+                              session: widget.session!,
+                              budgetId: budget.id,
+                              today: widget.today,
+                            ),
+                          ),
+                        );
+                        if (mounted) await _block.load();
+                      },
                 onCreate: () async {
                   final created = await Navigator.of(context).push<bool>(
                     MaterialPageRoute(
