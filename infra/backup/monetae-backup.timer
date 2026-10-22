@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule Monetae daily PostgreSQL backup
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 America/Lima
+Persistent=true
+RandomizedDelaySec=5m
+Unit=monetae-backup.service
+
+[Install]
+WantedBy=timers.target

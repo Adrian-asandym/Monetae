@@ -11,6 +11,7 @@
 - Los tres servicios están `healthy` con `restart: unless-stopped`.
 - Código desplegado: `main` (incluye T-701).
 - Modo SSL/TLS de Cloudflare: **Full (strict)** (fijado por Adrian el 2026-10-16; ajuste de toda la zona `<DOMINIO_RAIZ>`).
+- Respaldos: política aprobada (7 diarios + 4 semanales); [instalación y restauración](backup-alfa.md) a cargo de `<USUARIO_ADMIN>` antes de importar datos reales.
 - **Por confirmar:** la IP real del cliente (ver la nota del paso 9).
 
 ## Entorno
@@ -179,6 +180,9 @@ Caddy conserva `Host` y manda `X-Forwarded-Proto: https`: nginx lo reenvía a la
 
 ```bash
 cd <RUTA_PRODUCCION>
+# Primero: respaldo manual y comprobación según docs/backup-alfa.md
+sudo systemctl start monetae-backup.service
+# Continuar solo si el respaldo y su restauración temporal tuvieron éxito.
 sudo git pull --ff-only origin main
 # Solo si cambió el frontend (apps/web): recompilar como <USUARIO_DEV> desde un clon limpio de main
 # y reinstalar apps/web/build/web (paso 3).
@@ -187,7 +191,7 @@ sudo docker compose --env-file <RUTA_PRODUCCION>/.env -f infra/docker-compose.ym
 
 - Las migraciones se aplican solas al arrancar la API.
 - Después, repetir la verificación del paso 5 y un login.
-- **Antes de actualizar con datos reales, sacar un respaldo:** la política de respaldos está **pendiente** (ADR-009 g).
+- **Antes de actualizar, sacar y comprobar un respaldo:** seguir [Respaldos de alfa](backup-alfa.md), antes de `git pull` y de aplicar migraciones (ADR-009 g; 7 diarios + 4 semanales).
 
 ## Problemas conocidos y soluciones
 
