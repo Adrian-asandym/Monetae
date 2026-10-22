@@ -31,6 +31,7 @@ import '../widgets/decimal_number_pad.dart';
 import '../widgets/transaction_category_grid.dart';
 import '../widgets/transaction_form/account_selection_sheet.dart';
 import '../widgets/transaction_form/form_controls.dart';
+import '../widgets/transaction_form/delete_transaction.dart';
 import '../widgets/transaction_form/form_settings.dart';
 import '../widgets/transaction_form/form_settings_sheet.dart';
 import '../widgets/transaction_form/form_sheet.dart';
@@ -68,6 +69,7 @@ class _NewTransactionPageState extends State<NewTransactionPage> {
   late final TextEditingController _title;
   late final TransactionFormSettings _settings;
   bool get _editing => widget.editing || _form.editing;
+  bool _deleting = false;
   bool _initialTitleOpened = false;
   bool _uncategorizedChosen = false;
   FormTransactionType _designType = FormTransactionType.standard;
@@ -622,7 +624,7 @@ class _NewTransactionPageState extends State<NewTransactionPage> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final colors = MonetaeColors.of(context);
-    final busy = _form.busy;
+    final busy = _form.busy || _deleting;
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
@@ -637,6 +639,25 @@ class _NewTransactionPageState extends State<NewTransactionPage> {
           ),
         ),
         actions: [
+          if (_form.original case final transaction?
+              when canDeleteTransaction(transaction))
+            IconButton(
+              key: const Key('delete-transaction'),
+              padding: const EdgeInsets.all(15),
+              tooltip: l.deleteTransaction,
+              icon: const Icon(Icons.delete_outlined),
+              onPressed: busy
+                  ? null
+                  : () => deleteTransactionWithUndo(
+                      context,
+                      session: widget.session,
+                      transaction: transaction,
+                      popAfterDelete: true,
+                      onBusyChanged: (value) {
+                        if (mounted) setState(() => _deleting = value);
+                      },
+                    ),
+            ),
           IconButton(
             key: const Key('form-menu'),
             tooltip: l.formMenu,
@@ -655,13 +676,13 @@ class _NewTransactionPageState extends State<NewTransactionPage> {
           ? null
           : FormBottomAction(
               label: _categoryChosen
-                  ? (busy
+                  ? (_form.busy
                         ? l.savingTransaction
                         : _editing
                         ? l.saveTransaction
                         : l.addTransaction)
                   : l.formSelectCategory,
-              busy: busy,
+              busy: _form.busy,
               onPressed:
                   busy ||
                       _form.loading ||

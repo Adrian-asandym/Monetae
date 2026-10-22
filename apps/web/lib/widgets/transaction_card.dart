@@ -9,6 +9,7 @@ import '../presentation/account_color.dart';
 import '../data/api_dtos.dart';
 import '../l10n/app_localizations.dart';
 import 'category_icon.dart';
+import 'transaction_form/delete_transaction.dart';
 import '../theme/monetae_theme.dart';
 
 class TransactionCard extends StatelessWidget {
@@ -156,12 +157,13 @@ class TransactionCard extends StatelessWidget {
                             icon: const Icon(Icons.copy_outlined),
                             iconSize: 18,
                           ),
-                          IconButton(
-                            tooltip: l.deleteTransaction,
-                            onPressed: onDelete,
-                            icon: const Icon(Icons.delete_outline),
-                            iconSize: 18,
-                          ),
+                          if (canDeleteTransaction(model.transaction))
+                            IconButton(
+                              tooltip: l.deleteTransaction,
+                              onPressed: onDelete,
+                              icon: const Icon(Icons.delete_outline),
+                              iconSize: 18,
+                            ),
                         ],
                       ),
                     if (preferences.showNote &&

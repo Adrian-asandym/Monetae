@@ -67,6 +67,13 @@
   "editTransaction": "Edit",
   "duplicateTransaction": "Duplicate",
   "deleteTransaction": "Delete",
+  "confirmDeleteTransaction": "Delete transaction?",
+  "cancelDeleteTransaction": "Cancel",
+  "transactionDeleted": "Transaction deleted",
+  "undoDeleteTransaction": "Undo",
+  "transactionNotFound": "This transaction is no longer available. Refresh the list.",
+  "transactionDeleteFlowRequired": "Manage this transaction from its transfer or loan.",
+  "transactionRestoreConflict": "Restore the account and category first to recover this transaction.",
   "tintCategoryIcons": "Tint custom icons",
   "actionPreview": "Preview: {action}",
   "@actionPreview": {

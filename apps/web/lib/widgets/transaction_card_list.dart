@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/api_dtos.dart';
 import '../presentation/component_models.dart';
 import 'transaction_card.dart';
+import 'transaction_form/delete_transaction.dart';
 import 'home_transaction_row.dart';
 import '../presentation/currency_format.dart';
 import '../theme/monetae_theme.dart';
@@ -81,9 +82,24 @@ class TransactionCardList extends StatelessWidget {
           child: isHome
               ? InkWell(
                   onTap: onTap == null ? null : () => onTap!(models[i]),
-                  child: HomeTransactionRow(
-                    model: models[i],
-                    tintCategoryIcon: tintCategoryIcons,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: HomeTransactionRow(
+                          model: models[i],
+                          tintCategoryIcon: tintCategoryIcons,
+                        ),
+                      ),
+                      if (preferences.showActions &&
+                          onDelete != null &&
+                          canDeleteTransaction(models[i].transaction))
+                        IconButton(
+                          tooltip: AppLocalizations.of(context)
+                              .deleteTransaction,
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => onDelete!(models[i]),
+                        ),
+                    ],
                   ),
                 )
               : TransactionCard(

@@ -67,6 +67,13 @@
   "editTransaction": "Editar",
   "duplicateTransaction": "Duplicar",
   "deleteTransaction": "Borrar",
+  "confirmDeleteTransaction": "¿Borrar transacción?",
+  "cancelDeleteTransaction": "Cancelar",
+  "transactionDeleted": "Transacción eliminada",
+  "undoDeleteTransaction": "Deshacer",
+  "transactionNotFound": "La transacción ya no está disponible. Actualiza la lista.",
+  "transactionDeleteFlowRequired": "Esta transacción se gestiona desde su transferencia o préstamo.",
+  "transactionRestoreConflict": "Restaura primero la cuenta y la categoría para recuperar esta transacción.",
   "tintCategoryIcons": "Teñir íconos propios",
   "actionPreview": "Vista de prueba: {action}",
   "@actionPreview": {
