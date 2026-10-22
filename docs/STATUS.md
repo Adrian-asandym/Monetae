@@ -9,12 +9,12 @@
 
 | | |
 |---|---|
-| **Última actualización** | **2026-10-18 21:12 (America/Lima)** — cierre («Continuaremos en otro momento»). **G9 aprobado:** T-520…T-527 publicadas en `main` y `origin` |
-| **`origin`** | `origin/main` = `origin/master-dev` = **el commit de este cierre (`git log -1`)**, publicado con OK de Adrian (G9, 2026-10-18). |
-| **`main`** | = `master-dev` (fast-forward desde `44cdd26`). **Alfa sigue en `9e1b6f4`** hasta que Adrian la despliegue (`docs/deploy-alfa.md`). |
-| **`master-dev`** | = `main` = `origin`: incluye T-520, T-521 (contrato 0.8.0), T-522, T-523, T-524, T-525, T-526 y T-527. |
-| **Rama de tarea** | `claude/T-702-docs-alfa-deploy` (`3d8c9a4`, + ajuste de cierre) **fusionada** en `master-dev`. `claude/T-701-alfa-reverse-proxy` fusionada. |
-| **Gate** | G8 y G9 resueltos (§7). El Orca del VPS es un runtime nuevo: los Runs y gates del WSL no existen aquí. |
+| **Última actualización** | **2026-10-21 (America/Lima)** — sesión en curso (no es cierre). Integradas en `master-dev` T-531, T-532, T-703, T-530, T-528 y T-529; **pendientes de la aprobación de Adrian en el 8091** para pasar a `main`. |
+| **`origin`** | `origin/main` = `origin/master-dev` = `dbdd806` (T-531, publicado a pedido de Adrian para probar su autodespliegue de alfa). |
+| **`main`** | `dbdd806` (= `origin`). **Alfa sigue en `9e1b6f4`**: Adrian configura el autodespliegue desde `main` (ver §5 ALFA-AUTODEPLOY). |
+| **`master-dev`** | `main` + T-532, T-703, T-530, T-528, T-529 y docs (local, **sin push**). |
+| **Ramas de tarea** | `claude/T-531-fab-inverted-colors`, `claude/T-532-web-no-cache`, `codex/T-703-alfa-backup`, `codex/T-530-delete-transaction`, `codex/T-528-budget-detail`, `codex/T-529-goal-detail`: todas fusionadas en `master-dev`. |
+| **Gate** | **G10** (publicar en `main` lo de esta sesión): **a la espera** de que Adrian lo apruebe tras probar en el 8091 (puede aprobar por partes). |
 | **SPEC / ARCHITECTURE / contrato** | SPEC **v0.7** · `docs/ARCHITECTURE.md` v0.3 · `docs/api/openapi.json` **0.8.0** (T-521: filtros `budget_id`, `goal_id` y `category_id` múltiple en `GET /transactions`; 90 paths, 133 operaciones). ADR-009. |
 
 ## 2. Fase actual
@@ -22,12 +22,23 @@
 | Estado | Contenido |
 |---|---|
 | ✅ **Completo** | Fases 0–4. **Fase 5:** T-501…T-515, T-518, T-519, **T-520** (TAM), **T-522** (F2), **F1 completo: T-523** (crear cuenta), **T-524** (crear objetivo), **T-525** (crear presupuesto), **T-526** (detalle de categorías), **T-527** (editar Inicio). **Adelantado de la Fase 6:** T-601…T-604, **T-521** (D12, contrato 0.8.0). **Hito alfa:** T-701 y alfa desplegada (2026-10-16). |
-| 🔄 **En curso** | Nada en marcha. Ningún worker vivo. Pila de revisión del 8091 encendida para la revisión visual de Adrian. |
+| 🔄 **En curso** | Revisión de Adrian en el 8091 de T-528, T-529, T-530, T-531 y T-532. Ningún worker vivo (Run `run_4b9f0cfbce1e`). |
 | ⏳ **Pendiente** | Desplegar `main` en alfa (Adrian) · revisión visual R2/R4 y de las pantallas nuevas · ALFA-IP · ALFA-BACKUP · Cloudflare Access · capturas por `scp` · beta (pospuesta) · UI del historial de presupuestos/metas (usa D12) · TODO nuevos (§5) · resto de la Fase 5 · Fase 6 · Fase 7 · importación real (D9-A; antes, respaldos). |
 
-Backend: **1211 pruebas**, migraciones hasta **`0012`**. UI `apps/web`: **437 pruebas**. Verificadas por el coordinador en el VPS el 2026-10-18.
+Backend: **1211 pruebas**, migraciones hasta **`0012`** (sin cambios esta sesión). UI `apps/web`: **509 pruebas** (2026-10-21, coordinador).
 
-## 3. Trabajo hecho en esta sesión (2026-10-18, en el VPS)
+## 3. Trabajo hecho en esta sesión (2026-10-21, en el VPS)
+
+- **Reanudación** (Comando 2): STATUS coincidía con git/Orca; worktrees de Orca ya borrados por Adrian; corregidas líneas obsoletas (G8, conteos de pruebas).
+- **T-531** (coordinador, a pedido de Adrian): botón «+» de Inicio con colores invertidos (fondo blanco, «+» gris). Publicado en `main`/`origin` `dbdd806` para probar el autodespliegue de alfa. En tema claro el «+» queda con poco contraste (avisado).
+- **T-532** (coordinador): el 8091 no mostraba el cambio porque nginx servía `main.dart.js` **sin `Cache-Control`** (caché heurística del navegador; en alfa también Cloudflare). Ahora todo lo estático sale con `no-cache` (revalidación 304). Además, el 8091 **no se actualiza solo**: hay que recompilar la web y reiniciar `web` (§7).
+- **T-703** (Codex medium): `infra/backup/` (pg_dump diario 03:30 Lima, 7 diarios + 4 semanales, validación, verificación por restauración en BD temporal, unidades systemd) y `docs/backup-alfa.md`. Coordinador: corrió la prueba de integración completa (35 días, fallos sin borrado, BD temporal limpia) y `shellcheck`; corrigió `rg`→`grep` y una frase de la guía. **Instalación en producción: Adrian.**
+- **T-530** (Codex medium): borrar transacción con confirmación y «Deshacer» (`DELETE` lógico + `restore`) desde editar y desde la tarjeta (con «Mostrar acciones»); transferencias/préstamos sin borrar.
+- **T-528** (Codex high): detalle de presupuesto (ciclo actual equivalente a `domain/budgets.py`, circular por categoría, lista D12 paginada). El circular excluye otras monedas y movimientos `kind=loan` (el DTO trae capital + interés), con avisos.
+- **T-529** (Codex high): detalle de objetivo fiel a `objectivePage.dart` (círculo 250 dp), progreso del servidor, lista `goal_id` paginada. Acceso solo desde Inicio.
+- **Hallazgo:** `/api/v1/reports/budgets` y `/api/v1/reports/goals` están en el contrato 0.8.0 pero **no tienen handler** en el backend (las pantallas usan el `report_total` embebido en `GET /budgets|goals/{id}`).
+
+## 3b. Sesión anterior (2026-10-18, en el VPS)
 
 - **Reanudación** (Comando 2): STATUS de `master-dev` coincidía con git y Orca (Run `run_05f27056ac71`, G8 pendiente, sin workers, pila apagada, sin capturas en `reference/cashew-inicio-ui/`).
 - **G8 publicado** tras auditar el historial (solo marcadores): `main` = `origin` = `44cdd26`.
@@ -172,29 +183,36 @@ Cada una: contexto → opciones (la más recomendable primero) → impacto.
 
 **Cloudflare Access** (decisión VPS1-C del 2026-10-12, «Tunnel + Access»): el despliegue usó **proxy de Cloudflare + Caddy**, no Tunnel. Si alfa debe quedar además detrás de Cloudflare Access: **por confirmar** con Adrian.
 
-**Nuevos TODO de esta sesión (delegables más adelante):** ícono del objetivo; «cada N» periodos y límites por categoría editables (`editBudgetLimitsPage`); filtro «Sin categoría» (requiere contrato); crear presupuesto/objetivo desde las filas del formulario de transacción (`new_transaction_page.dart`, TODO(F1)); UI del historial de presupuesto/meta con D12; borrar transacción desde el modo editar; editar transferencias/préstamos desde su recurso.
+**ALFA-AUTODEPLOY · Autodespliegue de alfa desde `main`** (Adrian lo está configurando: sondeo cada 5 min, luego webhook). `git pull` + `compose up --build` **no recompila la web** (`apps/web/build/web` no está en git y root no tiene Flutter, `docs/deploy-alfa.md` paso 3).
+- **A (recomendada):** que el proceso compile la web como `<USUARIO_DEV>` desde un clon limpio de `main` e instale `build/web` en producción (script + guía; tarea Codex medium). *Razón:* mantiene la separación de usuarios ya decidida en ADR-009.
+- B: compilar Flutter dentro de una imagen Docker (etapa de build en el compose). Más autónomo, pero imagen grande y cambio de arquitectura del despliegue.
+
+**Contrato vs. backend (`/reports/budgets`, `/reports/goals`):** A (recomendada) implementarlos en el backend (Codex high) para el historial de periodos pasados; B quitarlos del contrato hasta necesitarlos.
+
+**Nuevos TODO (2026-10-21):** periodos pasados de presupuesto (`pastBudgetsPage`, ícono de historial de la tarjeta); lista de objetivos desde «Más» (`objectivesListPage`); contraste del «+» en tema claro (T-531).
+
+**TODO de la sesión 2026-10-18 (delegables más adelante):** ícono del objetivo; «cada N» periodos y límites por categoría editables (`editBudgetLimitsPage`); filtro «Sin categoría» (requiere contrato); crear presupuesto/objetivo desde las filas del formulario de transacción (`new_transaction_page.dart`, TODO(F1)); UI del historial de presupuesto/meta con D12; borrar transacción desde el modo editar; editar transferencias/préstamos desde su recurso.
 
 **D7 · Para más adelante:** ADR-005 · orden de categorías · OAuth Google y proveedor de tipo de cambio (Fase 6; habilita el paso 4 «mercado» de la sugerencia y «Ver todos los tipos de cambio») · zona horaria de la UI · radio de tarjetas 20 vs 15 dp · persistir los ajustes del menú ⋮ (hoy en memoria).
 
 ## 6. Siguiente paso concreto
 
-1. **Adrian:** revisar el diseño en el 8091 (túnel SSH, §7) y anotar cambios por pantalla; desplegar `main` en alfa cuando quiera (`docs/deploy-alfa.md`); aplicar **ALFA-IP**; copiar las capturas por `scp`; borrar los worktrees ya fusionados (§7).
-2. **Al reanudar (Comando 2):** crear tareas Codex con los cambios de diseño que pida Adrian (una por pantalla, desde `master-dev`).
-3. Ajustes de diseño que pida Adrian: una tarea Codex `gpt-6.1-sol` (medium o high según el tamaño) por pantalla, desde `master-dev`.
-4. Siguiente ronda sugerida: UI del historial de presupuesto/meta (detalle con lista filtrada por D12), los TODO de §5 y **ALFA-BACKUP** (script + timer + guía; Codex medium) antes de cualquier importación real.
-5. Regla: si un worker se queda sin crédito, el coordinador termina lo que no puede quedar a medias; lo no urgente se vuelve a delegar (Adrian, 2026-10-18).
+1. **Adrian:** probar en el 8091 (abrir una vez en incógnito por la caché vieja) T-528 (tocar un presupuesto), T-529 (tocar un objetivo en Inicio), T-530 (borrar/deshacer) y T-531/T-532; aprobar **G10** (todo o por partes). Instalar los respaldos (`docs/backup-alfa.md`), aplicar ALFA-IP y Cloudflare Access, y terminar el autodespliegue (§5 ALFA-AUTODEPLOY).
+2. **Coordinador, tras el OK de G10:** fast-forward de `main` a `master-dev`, auditoría del historial (repositorio público) y push de `main` y `master-dev`.
+3. **Siguiente ronda sugerida** (Codex `gpt-6.1-sol`, desde `master-dev`): ALFA-AUTODEPLOY A (medium) · `/reports/budgets|goals` en backend (high) y luego periodos pasados de presupuesto (high) · lista de objetivos desde «Más» (medium).
+4. Regla: todo cambio se ve primero en el 8091 (recompilar web + `restart web`); a `main` solo con OK de Adrian (2026-10-21).
 
 ## 7. Estado del Run, de los worktrees y de los agentes abiertos
 
-**Orca (VPS):** Run **`run_05f27056ac71`** (`orca orchestration run-use --id run_05f27056ac71`). Tareas completadas: T-520 `task_2c532dff224c`, T-521 `task_adb8ff05874c`, T-523 `task_070bb243bc03`, T-524 `task_da503deb1ec0`, T-525 `task_0098f26eb49f`, T-522 `task_82318e9f6e26`, T-527 `task_9dccafc45c90`, T-526 `task_92e436973ab3`; G8 resuelto (A). **G9 `gate_98fd6e809cfa` resuelto (A, 2026-10-18)** (tarea marcador `task_edd69c03c1db` completada). Ningún gate abierto. Los 8 workers liberados (`worker-release`; liveness `exited`); ninguno vivo.
+**Orca (VPS):** Run actual **`run_4b9f0cfbce1e`** (`orca orchestration run-use --id run_4b9f0cfbce1e`): T-703 `task_b0e2ec8aedba`, T-528 `task_c7b834a77077`, T-530 `task_678240fd4420`, T-529 `task_dac617fde435`, todas `completed`; los 4 workers liberados. G10 aún sin crear (Adrian aprueba en el chat tras probar el 8091). Run anterior `run_05f27056ac71` (T-520…T-527, G8/G9 resueltos).
 
 **Worktrees en el VPS:**
 - `~/propio2/Monetae` → `main` · `~/propio2/Monetae-master-dev` → `master-dev`;
-- fusionados (Adrian puede borrarlos): `~/propio2/Monetae-T-701`, `~/propio2/Monetae-T-702` y los de Orca en `~/orca/workspaces/Monetae/codex-T-520-form-measures`, `codex-T-521-tx-filters`, `codex-T-522-edit-transaction`, `codex-T-523-create-account`, `codex-T-524-create-goal`, `codex-T-525-create-budget`, `codex-T-526-category-detail`, `codex-T-527-edit-home`.
+- fusionados (Adrian puede borrarlos): los de Orca en `~/orca/workspaces/Monetae/codex-T-703-alfa-backup`, `codex-T-528-budget-detail`, `codex-T-529-goal-detail`, `codex-T-530-delete-transaction`. Las carpetas `Monetae-T-701`/`T-702` ya no existen (`git worktree prune` las limpia).
 
 **Producción alfa:** en `<RUTA_PRODUCCION>`, Docker del sistema, controlada por `<USUARIO_ADMIN>`; `main` `9e1b6f4`; `127.0.0.1:8090`. Los agentes **no** tienen acceso.
 
-**Pila de revisión de desarrollo `monetae-review`:** **EN MARCHA** (se deja encendida al cerrar para la revisión de Adrian) desde el 2026-10-18 en el **8091** (API con contrato 0.8.0; web = `master-dev` con T-520…T-527; usuario `revision@example.test`, contraseña solo en el chat; datos sintéticos). En el VPS va en el **8091** (Adrian la ve por túnel SSH: `ssh -L 8091:127.0.0.1:8091 …`). Desde `Monetae-master-dev`:
+**Pila de revisión de desarrollo `monetae-review`:** **EN MARCHA** en el **8091** (API 0.8.0; web = `master-dev` `58b3e2d`+, recompilada el 2026-10-21; usuario `revision@example.test`, contraseña solo en el chat; datos sintéticos). Adrian la abre desde el navegador del VPS. **No se actualiza sola:** tras cada integración, desde `Monetae-master-dev`: `(cd apps/web && flutter build web --release && chmod -R a+rX build/web)` y `MONETAE_WEB_PORT=8091 COMPOSE_PROJECT_NAME=monetae-review docker compose -f infra/docker-compose.yml restart web` (el reinicio rehace el montaje de `build/web`). Para levantarla desde cero:
 ```bash
 export PATH="$HOME/flutter/bin:$HOME/.local/bin:$PATH"
 (cd apps/web && flutter build web --release)
