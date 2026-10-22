@@ -360,6 +360,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalComplete => 'Completed';
 
   @override
+  String get goalDetailTitle => 'Goal details';
+
+  @override
+  String get goalDetailEmpty => 'No transactions in this goal.';
+
+  @override
+  String get goalDetailSaved => 'Saved';
+
+  @override
+  String get goalDetailSpent => 'Spent';
+
+  @override
   String get progress => 'Progress';
 
   @override

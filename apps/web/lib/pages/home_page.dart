@@ -21,6 +21,7 @@ import 'add_account_page.dart';
 import 'add_goal_page.dart';
 import 'add_budget_page.dart';
 import 'budget_detail_page.dart';
+import 'goal_detail_page.dart';
 import 'category_detail_page.dart';
 import 'edit_home_page.dart';
 import 'new_transaction_page.dart';
@@ -134,6 +135,19 @@ class _HomePageState extends State<HomePage> {
         title: l.goals,
         builder: (goals) => GoalCardList(
           goals: goals,
+          // TODO(T-529): reuse this route in the future objectives list (More).
+          onSelected: (goal) async {
+            await Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => GoalDetailPage(
+                  session: session,
+                  goalId: goal.id,
+                  today: _today,
+                ),
+              ),
+            );
+            if (mounted) await _home.goals.load();
+          },
           onCreate: () async {
             final created = await Navigator.of(context).push<bool>(
               MaterialPageRoute(

@@ -252,6 +252,9 @@ final class ApiClient {
     await _request('GET', 'goals', query: _pageQuery(cursor)),
   );
 
+  Future<GoalDto> goal(String id) async =>
+      GoalDto.fromJson(await _request('GET', 'goals/$id'));
+
   Map<String, String> _pageQuery(String? cursor) => {
     'limit': '50',
     'cursor': ?cursor,
@@ -280,6 +283,7 @@ final class ApiClient {
   );
   Future<TransactionPageDto> transactions({
     String? budgetId,
+    String? goalId,
     List<String> categoryIds = const [],
     String? dateFrom,
     String? dateTo,
@@ -293,6 +297,7 @@ final class ApiClient {
         ..._pageQuery(cursor),
         'limit': '$limit',
         'budget_id': ?budgetId,
+        'goal_id': ?goalId,
         if (categoryIds.isNotEmpty) 'category_id': categoryIds,
         'date_from': ?dateFrom,
         'date_to': ?dateTo,

@@ -9,11 +9,13 @@ final class TransactionFeed {
     this.dateFrom,
     this.dateTo,
     this.budgetId,
+    this.goalId,
   });
   final List<String> categoryIds;
   final String? dateFrom;
   final String? dateTo;
   final String? budgetId;
+  final String? goalId;
   final ApiClient api;
   final accounts = <String, AccountDto>{};
   final categories = <String, CategoryDto>{};
@@ -94,6 +96,7 @@ final class TransactionFeed {
       dateFrom: dateFrom,
       dateTo: dateTo,
       budgetId: budgetId,
+      goalId: goalId,
     );
     for (final item in page.items) {
       await _resolve(item.accountId, accounts, api.account);

@@ -758,6 +758,30 @@ abstract class AppLocalizations {
   /// **'Completado'**
   String get goalComplete;
 
+  /// No description provided for @goalDetailTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle de objetivo'**
+  String get goalDetailTitle;
+
+  /// No description provided for @goalDetailEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay transacciones en este objetivo.'**
+  String get goalDetailEmpty;
+
+  /// No description provided for @goalDetailSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahorrado'**
+  String get goalDetailSaved;
+
+  /// No description provided for @goalDetailSpent.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastado'**
+  String get goalDetailSpent;
+
   /// No description provided for @progress.
   ///
   /// In es, this message translates to:
