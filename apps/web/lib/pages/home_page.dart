@@ -23,6 +23,7 @@ import 'add_budget_page.dart';
 import 'category_detail_page.dart';
 import 'edit_home_page.dart';
 import 'new_transaction_page.dart';
+import '../widgets/transaction_form/delete_transaction.dart';
 
 const defaultHomeWidgets = [
   'accounts',
@@ -202,6 +203,11 @@ class _HomePageState extends State<HomePage> {
                     : _home.dailyFlow.data,
                 onViewTransactions: widget.onViewTransactions,
                 isHome: true,
+                onDelete: (model) => deleteTransactionWithUndo(
+                  context,
+                  session: widget.session,
+                  transaction: model.transaction,
+                ),
                 onTap: (model) => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => NewTransactionPage(

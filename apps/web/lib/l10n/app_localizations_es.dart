@@ -164,6 +164,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deleteTransaction => 'Borrar';
 
   @override
+  String get confirmDeleteTransaction => '¿Borrar transacción?';
+
+  @override
+  String get cancelDeleteTransaction => 'Cancelar';
+
+  @override
+  String get transactionDeleted => 'Transacción eliminada';
+
+  @override
+  String get undoDeleteTransaction => 'Deshacer';
+
+  @override
+  String get transactionNotFound =>
+      'La transacción ya no está disponible. Actualiza la lista.';
+
+  @override
+  String get transactionDeleteFlowRequired =>
+      'Esta transacción se gestiona desde su transferencia o préstamo.';
+
+  @override
+  String get transactionRestoreConflict =>
+      'Restaura primero la cuenta y la categoría para recuperar esta transacción.';
+
+  @override
   String get tintCategoryIcons => 'Teñir íconos propios';
 
   @override

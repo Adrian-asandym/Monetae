@@ -172,6 +172,14 @@ final class ApiClient {
     ),
   );
 
+  Future<ActionResultDto> deleteTransaction(String id) async =>
+      ActionResultDto.fromJson(await _request('DELETE', 'transactions/$id'));
+
+  Future<TransactionDto> restoreTransaction(String id) async =>
+      TransactionDto.fromJson(
+        await _request('POST', 'transactions/$id/restore'),
+      );
+
   Future<TransactionDto> transaction(String id) async =>
       TransactionDto.fromJson(await _request('GET', 'transactions/$id'));
 

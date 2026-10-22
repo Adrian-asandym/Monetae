@@ -164,6 +164,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteTransaction => 'Delete';
 
   @override
+  String get confirmDeleteTransaction => 'Delete transaction?';
+
+  @override
+  String get cancelDeleteTransaction => 'Cancel';
+
+  @override
+  String get transactionDeleted => 'Transaction deleted';
+
+  @override
+  String get undoDeleteTransaction => 'Undo';
+
+  @override
+  String get transactionNotFound =>
+      'This transaction is no longer available. Refresh the list.';
+
+  @override
+  String get transactionDeleteFlowRequired =>
+      'Manage this transaction from its transfer or loan.';
+
+  @override
+  String get transactionRestoreConflict =>
+      'Restore the account and category first to recover this transaction.';
+
+  @override
   String get tintCategoryIcons => 'Tint custom icons';
 
   @override

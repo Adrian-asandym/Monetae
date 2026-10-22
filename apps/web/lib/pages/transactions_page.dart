@@ -10,6 +10,7 @@ import '../presentation/transaction_presenter.dart';
 import '../session/session_controller.dart';
 import '../widgets/brand_logo.dart';
 import '../widgets/transaction_card_list.dart';
+import '../widgets/transaction_form/delete_transaction.dart';
 import '../widgets/transaction_card_settings.dart';
 
 class TransactionsPage extends StatefulWidget {
@@ -240,6 +241,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
                         transactionId: model.transaction.id,
                       ),
                     ),
+                  ),
+                  onDelete: (model) => deleteTransactionWithUndo(
+                    context,
+                    session: widget.session,
+                    transaction: model.transaction,
                   ),
                   preferences: profile.preferences.transactionCard,
                 ),

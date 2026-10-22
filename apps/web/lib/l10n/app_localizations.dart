@@ -398,6 +398,48 @@ abstract class AppLocalizations {
   /// **'Borrar'**
   String get deleteTransaction;
 
+  /// No description provided for @confirmDeleteTransaction.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar transacción?'**
+  String get confirmDeleteTransaction;
+
+  /// No description provided for @cancelDeleteTransaction.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cancelDeleteTransaction;
+
+  /// No description provided for @transactionDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Transacción eliminada'**
+  String get transactionDeleted;
+
+  /// No description provided for @undoDeleteTransaction.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer'**
+  String get undoDeleteTransaction;
+
+  /// No description provided for @transactionNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'La transacción ya no está disponible. Actualiza la lista.'**
+  String get transactionNotFound;
+
+  /// No description provided for @transactionDeleteFlowRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta transacción se gestiona desde su transferencia o préstamo.'**
+  String get transactionDeleteFlowRequired;
+
+  /// No description provided for @transactionRestoreConflict.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaura primero la cuenta y la categoría para recuperar esta transacción.'**
+  String get transactionRestoreConflict;
+
   /// No description provided for @tintCategoryIcons.
   ///
   /// In es, this message translates to:
