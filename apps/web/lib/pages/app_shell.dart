@@ -56,7 +56,7 @@ class _AppShellState extends State<AppShell> {
         onDemo: () => Navigator.of(context).pushNamed('/demo'),
         onHome: () => _select(0),
       ),
-      BudgetsPage(api: session.api, today: widget.today),
+      BudgetsPage(api: session.api, session: session, today: widget.today),
       MorePage(session: session),
     ];
     return LayoutBuilder(

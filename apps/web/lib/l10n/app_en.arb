@@ -120,6 +120,17 @@
   "weeklyBudget": "Weekly",
   "monthlyBudget": "Monthly",
   "customBudget": "Custom",
+  "budgetDetailTitle": "Budget details",
+  "budgetDetailLoansNotice": "Loan interest is included in the total, but not in this chart.",
+  "budgetDetailEmpty": "No transactions in this period.",
+  "budgetDetailForeignCount": "{count, plural, =1{1 transaction in another currency} other{{count} transactions in another currency}}",
+  "@budgetDetailForeignCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "savingsGoal": "Savings goal",
   "spendingGoal": "Spending goal",
   "goalComplete": "Completed",
