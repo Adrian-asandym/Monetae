@@ -102,7 +102,7 @@ Es una operación de mantenimiento que **reemplaza todos los datos actuales** po
 
 ```bash
 sudo systemctl stop monetae-backup.timer
-# Este comando espera a que termine un oneshot ya activo:
+# Saca un respaldo más del estado actual (o espera al que ya esté en curso):
 sudo systemctl start monetae-backup.service
 cd <RUTA_PRODUCCION>
 sudo docker compose --env-file <RUTA_PRODUCCION>/.env -f infra/docker-compose.yml stop web api
@@ -138,7 +138,7 @@ Esta política protege de errores lógicos y facilita restaurar, pero todas las 
 
 ## Repetir las pruebas aisladas
 
-Desde un worktree de desarrollo, con Docker rootless, `uv` y `rg` disponibles y sin una pila `monetae-t703` existente:
+Desde un worktree de desarrollo, con Docker rootless y `uv` disponible y sin una pila `monetae-t703` existente:
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"

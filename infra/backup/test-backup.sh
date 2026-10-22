@@ -50,7 +50,7 @@ echo 'PASS: 35 days, exactly 7 daily + 4 weekly, correct dates, files 600/direct
 dump="$work_dir/backups/daily/monetae-20261104T033000.dump"
 "${verify[@]}" "$dump" | tee "$work_dir/verify.log"
 for table in users accounts transactions budgets goals; do
-    rg -x "$table=1" "$work_dir/verify.log" > /dev/null
+    grep -qx "$table=1" "$work_dir/verify.log"
 done
 assert_no_temporary_db() {
     local remaining
