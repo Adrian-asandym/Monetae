@@ -14,7 +14,7 @@
 | **`main`** | = `master-dev` (fast-forward desde `44cdd26`). **Alfa sigue en `9e1b6f4`** hasta que Adrian la despliegue (`docs/deploy-alfa.md`). |
 | **`master-dev`** | = `main` = `origin`: incluye T-520, T-521 (contrato 0.8.0), T-522, T-523, T-524, T-525, T-526 y T-527. |
 | **Rama de tarea** | `claude/T-702-docs-alfa-deploy` (`3d8c9a4`, + ajuste de cierre) **fusionada** en `master-dev`. `claude/T-701-alfa-reverse-proxy` fusionada. |
-| **Gate** | **G8** (publicar T-702 en `main`): propuesta **sin resolver** (§7). El Orca del VPS es un runtime nuevo: los Runs y gates del WSL no existen aquí. |
+| **Gate** | G8 y G9 resueltos (§7). El Orca del VPS es un runtime nuevo: los Runs y gates del WSL no existen aquí. |
 | **SPEC / ARCHITECTURE / contrato** | SPEC **v0.7** · `docs/ARCHITECTURE.md` v0.3 · `docs/api/openapi.json` **0.8.0** (T-521: filtros `budget_id`, `goal_id` y `category_id` múltiple en `GET /transactions`; 90 paths, 133 operaciones). ADR-009. |
 
 ## 2. Fase actual
@@ -108,6 +108,7 @@ Backend: **1211 pruebas**, migraciones hasta **`0012`**. UI `apps/web`: **437 pr
 
 | Fecha | Decisión |
 |---|---|
+| 2026-10-21 | Reanudación: «proseguiremos con **todas tus recomendaciones**» → **ALFA-BACKUP = A** (`pg_dump` diario en carpeta local del VPS fuera del repo, permisos 600, 7 diarios + 4 semanales; copia externa más adelante), **ALFA-IP = A** (Caddyfile, lo aplica Adrian), **Cloudflare Access = sí** (OTP por correo, lo configura Adrian), plan T-703/T-528/T-529/T-530 aprobado. **Capturas `reference/cashew-inicio-ui/` descartadas:** la UI ya es fiel a Cashew; si pide cambios de UI subirá capturas nuevas con otros nombres. **Revisión visual (R2/R4 y T-520…T-527) aprobada.** Pidió al coordinador un cambio sencillo para probar su autodespliegue de alfa desde `main` (cada 5 min; luego webhook): **T-531** (invertir colores del botón «+» de Inicio), publicado en `main`/`origin` `dbdd806`. **Nuevo flujo:** todo cambio se ve primero en la pila **8091**; Adrian aprueba y solo entonces el coordinador lo pasa a `main` y hace push. |
 | 2026-10-18 (cierre) | **G9 = A:** «Súbelo a main y haz el push. Continuaremos el resto en otro momento» → auditoría del historial, fast-forward de `main` y push. Antes, mientras trabajaban los workers: «**si el agente se queda sin crédito, completa tú las tareas que no pueden quedar a medio hacer**; las no urgentes ni complejas se delegarán de nuevo en otro momento» (no hizo falta en esta sesión). |
 | 2026-10-18 | «**OK todo A** de las tareas que no dependen de tareas manuales suyas»: **G8 = A** (publicar T-702), **TAM = A**, **D12 = A**, **F2 = A**, **F1 = A** (una tarea Codex por pantalla), **BETA = A** (posponer). Quedan pendientes porque dependen de él: **ALFA-IP**, **ALFA-BACKUP**, **Cloudflare Access**, capturas por `scp`, borrar worktrees T-701/T-702. **Pedido nuevo (F1):** botón para **crear cuentas** en el carrusel de cuentas de Inicio (como la tarjeta «añadir» de objetivos y presupuestos) con formulario: nombre, color, moneda y saldo inicial (por defecto 0). Autoriza lanzar los workers necesarios eligiendo modelo y esfuerzo; el coordinador supervisa y verifica. Túnel para revisar el diseño: hacerlo sin pasos manuales suyos si se puede; si no, explicarle qué hacer. |
 | 2026-10-16 (cierre) | **SSL/TLS de Cloudflare = Full (strict)** (ALFA-SSL resuelto; ADR-009 c). **Cierre** («Continuaremos en otro momento») sin responder a: OK de T-702 para `main` (G8), ALFA-IP, plan de reanudación (R4, TAM, F2, D12). |
@@ -235,7 +236,7 @@ git -C ../Monetae log --oneline -1 && GIT_TERMINAL_PROMPT=0 git -c credential.he
 export PATH="$HOME/.local/bin:$HOME/flutter/bin:$PATH"
 uv --version && docker compose version && flutter --version | head -1
 orca status --json | head -5 && orca orchestration run-use --id run_05f27056ac71
-orca orchestration gate-list --json | grep -A3 gate_4e96028542c0     # G8 pendiente
+orca orchestration gate-list --json | grep -E '"(id|status)"'      # gates abiertos
 
 
 # 2) Backend (≈ 8 min; BD propia)
@@ -244,13 +245,13 @@ cd services/api
 export MONETAE_TEST_DATABASE_URL=postgresql+psycopg://monetae:change-me@127.0.0.1:5433/postgres MONETAE_REQUIRE_DB=1
 export MONETAE_DATABASE_URL=$MONETAE_TEST_DATABASE_URL
 uv sync --frozen && uv lock --check && uv run ruff check . && uv run ruff format --check . && uv run mypy
-uv run pytest -q                                        # esperado: 1190 passed (usar MONETAE_DB_PORT=5434 si la pila de revisión ocupa el 5433)
+uv run pytest -q                                        # esperado: 1211 passed (usar MONETAE_DB_PORT=5434 si la pila de revisión ocupa el 5433)
 uv run alembic upgrade head && uv run alembic check     # cabeza: 0012
 cd ../.. && python3 -I scripts/check_openapi.py         # 90 paths, 133 operaciones
 COMPOSE_PROJECT_NAME=monetae-check docker compose -f infra/docker-compose.yml down -v && rm -f .env
 
 # 3) UI
-cd apps/web && flutter pub get && dart analyze && flutter test && flutter build web --release   # esperado: 343 pruebas (master-dev)
+cd apps/web && flutter pub get && dart analyze && flutter test && flutter build web --release   # esperado: 437 pruebas (master-dev)
 grep -rE "drift|firebase|appStateSettings|package:budget/" lib || echo limpio
 
 # 4) Recorrido real web+API por nginx (sin navegador): apps/web/tool/e2e_session.sh (proyecto monetae-t503, puertos 5444/8001/8081)
