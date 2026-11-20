@@ -11,7 +11,7 @@ En las pautas v2 del formulario (piezas 7 y 8 de T-515) se usaron números liter
 - **Ajuste 1** (commit `fdb955e`): nombre de la categoría bajo el monto en la cabecera de importe: hoy **20 dp y una línea**. Cashew: **18 dp, hasta 2 líneas** (`addTransactionPage.dart` ~1973).
 - **Ajuste 2** (commit `3fa1af9`): filas de la hoja «Seleccionar Cuenta» (`lib/widgets/transaction_form/account_selection_sheet.dart`): hoy nombre **20 dp** y radio de fila **12**. Cashew: nombre **18 dp** y radio **15** (`widgets/radioItems.dart`).
 
-Código de Cashew (solo lectura): `/home/dev/propio2/Monetae/reference/Cashew/budget/lib/`. **Prohibido** leer o copiar nada de `reference/backups/`. Las capturas de Adrian no están en el VPS: manda el código de Cashew.
+Código de Cashew (solo lectura): `./reference/Cashew/budget/lib/`. **Prohibido** leer o copiar nada de `reference/backups/`. Las capturas de Adrian no están en el VPS: manda el código de Cashew.
 
 ## Qué hacer
 1. Iguala las medidas de los ajustes 1 y 2 a las de Cashew (tamaño, número de líneas y elipsis, radio, y cualquier padding de esas filas que en Cashew sea distinto: compruébalo en el código citado, no lo adivines).

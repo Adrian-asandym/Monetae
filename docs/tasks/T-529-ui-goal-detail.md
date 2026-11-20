@@ -9,7 +9,7 @@
 ## Contexto
 - Tarjetas de objetivo: `lib/widgets/goal_card.dart`, `lib/widgets/budget_goal_lists.dart`, en Inicio y en la pestaña de objetivos. Tocar una todavía no abre nada.
 - Contrato 0.8.0: `GET /api/v1/goals/{id}`, `GET /api/v1/reports/goals` (progreso) y `GET /api/v1/transactions?goal_id=…` (D12: mismo predicado que el reporte).
-- Cashew (solo lectura): `/home/dev/propio2/Monetae/reference/Cashew/budget/lib/pages/objectivePage.dart` (cabecera con progreso, importe y fecha límite, lista de transacciones del objetivo). **Prohibido** `reference/backups/`.
+- Cashew (solo lectura): `./reference/Cashew/budget/lib/pages/objectivePage.dart` (cabecera con progreso, importe y fecha límite, lista de transacciones del objetivo). **Prohibido** `reference/backups/`.
 - Patrón: `lib/pages/budget_detail_page.dart` y `lib/api/budget_detail_controller.dart` (T-528).
 - **Hallazgos de T-528 que aplican aquí:** `/api/v1/reports/goals` está en el contrato pero **no tiene handler** en el backend: usa el progreso embebido en `GET /goals/{id}` (`progress_amount`, `report_total`), como Inicio. Los movimientos `kind=loan` traen el pago completo (capital + interés): **nunca** los sumes como ahorro/gasto en la UI (capital ≠ gasto); si muestras algún cálculo propio, exclúyelos con aviso. Otras monedas: no se suman ni se convierten.
 

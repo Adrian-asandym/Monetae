@@ -10,7 +10,7 @@
 - Inicio muestra el circular de gastos/ingresos (`lib/widgets/home_category_carousel.dart`). El widget `lib/widgets/home_category_details.dart` (lista ordenada con porcentajes + selector de mes) quedó **sin conectar** (`TODO(T-514)`).
 - Datos: `GET /api/v1/reports/categories` (ya usado por Inicio, ver `lib/api/home_controller.dart` y `report_query.dart`), en la zona horaria del usuario.
 - T-522 añadió a Transacciones un filtro por una o varias categorías (`category_id` repetido, contrato 0.8.0). Para el mes, usa `date_from`/`date_to` si el filtro de T-522 no los expone aún (extiéndelo de forma mínima).
-- Cashew (solo lectura): `/home/dev/propio2/Monetae/reference/Cashew/budget/lib/pages/homePage/homePagePieChart.dart` (~345: tocar una categoría abre `TransactionsSearchPage` filtrada por categoría y periodo) y `pages/walletDetailsPage.dart` (resumen de gasto por categorías con selector de periodo). **Prohibido** `reference/backups/`.
+- Cashew (solo lectura): `./reference/Cashew/budget/lib/pages/homePage/homePagePieChart.dart` (~345: tocar una categoría abre `TransactionsSearchPage` filtrada por categoría y periodo) y `pages/walletDetailsPage.dart` (resumen de gasto por categorías con selector de periodo). **Prohibido** `reference/backups/`.
 
 ## Qué hacer
 1. Tocar la tarjeta del circular en Inicio abre **«Detalle de categorías»**: selector de mes (anterior/siguiente), el circular del mes, alternar gastos/ingresos como en Inicio, y la lista ordenada de categorías con importe y porcentaje (reutiliza `HomeCategoryDetails` y los componentes existentes; quita su `TODO`).

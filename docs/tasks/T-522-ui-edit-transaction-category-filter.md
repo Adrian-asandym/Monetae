@@ -11,7 +11,7 @@
 - La llegada diferida de una «Corrección de saldo» (transferencia a lo Cashew, T-604/T-519) solo se fija al crear; el contrato permite editar cada pierna por separado.
 - El botón «Corrección De Saldo» del diálogo ⓘ de «Transferir saldo» no hace nada (`lib/pages/transfer_balance_page.dart:318`) porque la lista no filtra por categoría.
 - Contrato **0.8.0** (T-521): `GET /api/v1/transactions?category_id=…` acepta **uno o varios** uuid (OR); `GET/PATCH /api/v1/transactions/{id}` (`TransactionUpdate`: `account_id`, `kind`, `category_id`, `amount`, `occurred_at`, `status`, `title`, `note`, `fx_rate_to_base`, `fx_rate_source`, `tag_ids`). Las piernas de una corrección conservan `kind` y categoría (`422 correction_role_immutable`). Transferencias (`/transfers`) y movimientos de préstamo se editan por su propio recurso.
-- Cashew (solo lectura): `/home/dev/propio2/Monetae/reference/Cashew/budget/lib/pages/addTransactionPage.dart` (modo edición: misma página precargada). **Prohibido** `reference/backups/`.
+- Cashew (solo lectura): `./reference/Cashew/budget/lib/pages/addTransactionPage.dart` (modo edición: misma página precargada). **Prohibido** `reference/backups/`.
 
 ## Qué hacer
 1. **Abrir una transacción guardada:** tocar una tarjeta en la lista de Transacciones y en «Últimas transacciones» de Inicio abre el formulario en **modo editar**, precargado (tipo, importe exacto, cuenta, categoría, título, notas, fecha y hora, tasa, etiquetas si las hay), con el título «Editar transacción» como en Cashew.

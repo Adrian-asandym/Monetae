@@ -9,7 +9,7 @@
 ## Contexto
 - La píldora «Editar» de Inicio existe y no hace nada (`lib/pages/home_page.dart`, `HomeEditButton`, `TODO(T-514)`).
 - El orden y la visibilidad viven en el servidor: `preferences.home_widgets` (lista ordenada de claves visibles; `defaultHomeWidgets` y `visibleHomeWidgets` en `home_page.dart`; claves documentadas en `docs/api/README.md`). Se guarda con `ApiClient.updatePreferences` (`PATCH /users/me`), igual que la tarjeta de transacción.
-- Cashew (solo lectura): `/home/dev/propio2/Monetae/reference/Cashew/budget/lib/pages/editHomePage.dart` (lista con asa de arrastre e interruptor por componente). **Prohibido** `reference/backups/`.
+- Cashew (solo lectura): `./reference/Cashew/budget/lib/pages/editHomePage.dart` (lista con asa de arrastre e interruptor por componente). **Prohibido** `reference/backups/`.
 
 ## Qué hacer
 1. «Editar» abre la página **«Editar Inicio»**, fiel a Cashew: una fila por componente conocido (cuentas, objetivos, presupuestos, gráfico de categorías, gráfico de línea, últimas transacciones) con su nombre, interruptor de visibilidad y asa para **reordenar por arrastre** (`ReorderableListView`). Componentes ocultos al final, en el orden por defecto.

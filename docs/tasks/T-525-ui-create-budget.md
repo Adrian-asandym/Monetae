@@ -9,7 +9,7 @@
 ## Contexto
 - La tarjeta «añadir» del carrusel de presupuestos ya existe (`BudgetCardList.onCreate` en `lib/pages/home_page.dart` y en `lib/pages/budgets_page.dart`, hoy `TODO(T-514)` o sin conectar).
 - Contrato: `POST /api/v1/budgets` con `BudgetCreate`: `name`, `period` ∈ `daily`/`weekly`/`monthly`/`custom`, `start_on` (fecha), `end_on` (obligatoria y ≥ `start_on` solo si `custom`), `amount` positivo (texto con dos decimales), `currency`, `scope` ∈ `all`/`selected` («solo transacciones añadidas»), `category_limits` opcional (`[{category_id, limit_amount}]`), `color` `#RRGGBB` opcional. Backend ya implementado (T-601). Lee su servicio para saber qué hace `category_limits` antes de exponerlo.
-- Cashew (solo lectura): `/home/dev/propio2/Monetae/reference/Cashew/budget/lib/pages/addBudgetPage.dart` (nombre, importe, periodo y repetición, fechas, categorías incluidas, «solo transacciones añadidas», color). **Prohibido** `reference/backups/`.
+- Cashew (solo lectura): `./reference/Cashew/budget/lib/pages/addBudgetPage.dart` (nombre, importe, periodo y repetición, fechas, categorías incluidas, «solo transacciones añadidas», color). **Prohibido** `reference/backups/`.
 
 ## Qué hacer
 1. Tocar «añadir» en el carrusel de presupuestos (Inicio y la pestaña Presupuestos) abre **«Añadir presupuesto»**, fiel a Cashew en orden y estilo: nombre (obligatorio), importe (positivo, exacto; hoja de importe), moneda (por defecto la base), periodo (diario/semanal/mensual/personalizado; Cashew permite «cada N»: el contrato no, así que N = 1 fijo, `TODO(F1)`), fecha de inicio (por defecto hoy, zona del usuario), fecha de fin solo si es personalizado, «solo transacciones añadidas» (`scope`), color.

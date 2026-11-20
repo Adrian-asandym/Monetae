@@ -9,7 +9,7 @@
 ## Contexto
 - Inicio y la pestaña Presupuestos muestran tarjetas de presupuesto (`lib/widgets/budget_card.dart`, `lib/widgets/budget_goal_lists.dart`, `lib/pages/budgets_page.dart`, `lib/pages/home_page.dart`). Tocar una tarjeta todavía no abre nada.
 - Contrato 0.8.0 (`docs/api/openapi.json`): `GET /api/v1/budgets/{id}`, `GET /api/v1/reports/budgets?date_from&date_to…` (progreso del periodo) y `GET /api/v1/transactions?budget_id=…&date_from&date_to` (D12: **el mismo predicado** que el reporte, así que la lista cuadra con el gastado).
-- Cashew (solo lectura): `/home/dev/propio2/Monetae/reference/Cashew/budget/lib/pages/budgetPage.dart` (cabecera con nombre/periodo, gastado/restante y barra, circular por categorías del presupuesto, lista de transacciones del periodo). El ícono de historial de la tarjeta abre `pastBudgetsPage.dart`: **fuera de alcance** (deja `TODO(T-528)`; no conectes ese ícono a nada nuevo). **Prohibido** `reference/backups/`.
+- Cashew (solo lectura): `./reference/Cashew/budget/lib/pages/budgetPage.dart` (cabecera con nombre/periodo, gastado/restante y barra, circular por categorías del presupuesto, lista de transacciones del periodo). El ícono de historial de la tarjeta abre `pastBudgetsPage.dart`: **fuera de alcance** (deja `TODO(T-528)`; no conectes ese ícono a nada nuevo). **Prohibido** `reference/backups/`.
 - Patrón a seguir: `lib/pages/category_detail_page.dart` + `lib/api/category_detail_controller.dart` (T-526), y la lista de transacciones/filtros de `lib/pages/transactions_page.dart` / `lib/api/transaction_feed.dart`.
 
 ## Qué hacer

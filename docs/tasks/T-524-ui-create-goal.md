@@ -10,7 +10,7 @@
 - La tarjeta «añadir» del carrusel de objetivos ya existe (`GoalCardList.onCreate` en `lib/pages/home_page.dart`, hoy `TODO(T-514)`).
 - T-523 añadió «Añadir cuenta» (`lib/pages/add_account_page.dart`), un selector de color y el selector de moneda: **reutilízalos** (extráelos a widgets compartidos si quedaron privados, sin cambiar su aspecto).
 - Contrato: `POST /api/v1/goals` con `GoalCreate` (`name`, `kind` ∈ `save`/`spend`, `target_amount` positivo en texto decimal, `currency`, `due_on` opcional, `color` `#RRGGBB` opcional, `icon` opcional). Backend ya implementado (T-602).
-- Cashew (solo lectura): `/home/dev/propio2/Monetae/reference/Cashew/budget/lib/pages/addObjectivePage.dart` (orden y estilo: nombre, ícono/color, importe objetivo, fecha de inicio/fin, tipo ahorro/gasto). **Prohibido** `reference/backups/`.
+- Cashew (solo lectura): `./reference/Cashew/budget/lib/pages/addObjectivePage.dart` (orden y estilo: nombre, ícono/color, importe objetivo, fecha de inicio/fin, tipo ahorro/gasto). **Prohibido** `reference/backups/`.
 
 ## Qué hacer
 1. Tocar la tarjeta «añadir» de objetivos abre la página **«Añadir objetivo»**, fiel a Cashew: nombre (obligatorio), tipo **ahorro/gasto** (por defecto ahorro, como Cashew), importe objetivo (decimal exacto, positivo; hoja de importe del formulario), moneda (por defecto la base), fecha límite opcional, color. Ícono: fuera de alcance (envía `null`, `TODO(F1)`), salvo que Cashew no lo muestre.
