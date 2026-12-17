@@ -1,3 +1,4 @@
+import 'package:budget/loans/loanPage.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/addTransactionPage.dart';
@@ -8,14 +9,11 @@ import 'package:budget/struct/initializeNotifications.dart';
 import 'package:budget/widgets/navigationFramework.dart';
 import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/widgets/openSnackbar.dart';
-import 'package:budget/widgets/framework/popupFramework.dart';
-import 'package:budget/widgets/selectAmount.dart';
 import 'package:budget/widgets/selectedTransactionsAppBar.dart';
 import 'package:budget/widgets/transactionEntry/transactionLabel.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:budget/widgets/openBottomSheet.dart';
 import 'package:provider/provider.dart';
 
 Future createNewSubscriptionTransaction(
@@ -359,153 +357,9 @@ Future openPayDebtCreditPopup(
   Transaction transaction, {
   Function? runBefore,
 }) async {
-  String transactionName = await getTransactionLabel(transaction);
-  return await openPopup(
-    context,
-    icon: appStateSettings["outlinedIcons"]
-        ? Icons.check_circle_outlined
-        : Icons.check_circle_rounded,
-    title: (transaction.type == TransactionSpecialType.credit
-            ? "collect".tr()
-            : transaction.type == TransactionSpecialType.debt
-                ? "settled".tr()
-                : "") +
-        "?",
-    subtitle: transactionName,
-    description: transaction.type == TransactionSpecialType.credit
-        ? "collect-description".tr()
-        : transaction.type == TransactionSpecialType.debt
-            ? "settle-description".tr()
-            : "",
-    onCancelLabel: "cancel".tr(),
-    onCancel: () {
-      popRoute(context, false);
-    },
-    onSubmitLabel: transaction.type == TransactionSpecialType.credit
-        ? "collect-all".tr()
-        : transaction.type == TransactionSpecialType.debt
-            ? "settle-all".tr()
-            : "",
-    onSubmit: () async {
-      if (runBefore != null) await runBefore();
-      Transaction transactionNew = transaction.copyWith(
-        //we don't want it to count towards the total - net is zero now
-        paid: false,
-      );
-      popRoute(context, true);
-      await database.createOrUpdateTransaction(transactionNew);
-
-      // Make a separate transaction for one time loan collections... something like below?
-      // Transaction transactionNew = transaction.copyWith(
-      //   //we don't want it to count towards the total - net is zero now
-      //   dateCreated: DateTime.now(),
-      //   income: !transaction.income,
-      //   pairedTransactionFk: Value(transaction.transactionPk),
-      // );
-      // popRoute(context, true);
-      // await database.createOrUpdateTransaction(transactionNew, insert: true);
-    },
-    onExtraLabel2: transaction.type == TransactionSpecialType.credit
-        ? "partially-collect".tr()
-        : transaction.type == TransactionSpecialType.debt
-            ? "partially-settle".tr()
-            : "",
-    onExtra2: () async {
-      double selectedAmount = transaction.amount.abs();
-      String selectedWalletFk = transaction.walletFk;
-
-      dynamic result = await openBottomSheet(
-        context,
-        fullSnap: true,
-        PopupFramework(
-          title: transaction.type == TransactionSpecialType.credit
-              ? "amount-collected".tr()
-              : transaction.type == TransactionSpecialType.debt
-                  ? "amount-settled".tr()
-                  : "",
-          hasPadding: false,
-          underTitleSpace: false,
-          child: SelectAmount(
-            amountPassed: selectedAmount.toString(),
-            padding: EdgeInsetsDirectional.symmetric(horizontal: 18),
-            onlyShowCurrencyIcon: true,
-            selectedWalletPk: selectedWalletFk,
-            walletPkForCurrency: selectedWalletFk,
-            setSelectedWalletPk: (walletFk) {
-              selectedWalletFk = walletFk;
-            },
-            allowZero: true,
-            allDecimals: true,
-            convertToMoney: true,
-            setSelectedAmount: (amount, __) {
-              selectedAmount = amount;
-            },
-            next: () {
-              popRoute(context, true);
-            },
-            nextLabel: "set-amount".tr(),
-            currencyKey: null,
-            enableWalletPicker: true,
-          ),
-        ),
-      );
-      if (selectedAmount == 0 || result != true) return;
-
-      popRoute(context, true);
-
-      TransactionCategory category =
-          await database.getCategory(transaction.categoryFk).$2;
-      String transactionLabel = getTransactionLabelSync(transaction, category);
-      int numberOfObjectives = (await database.getTotalCountOfObjectives(
-              objectiveType: ObjectiveType.loan))[0] ??
-          0;
-      // Invert the amount, because the objective is of opposite polarity of the current transaction
-      // Borrowed is considered positive
-      // Lent is considered negative
-      int? rowId = await database.createOrUpdateObjective(
-        Objective(
-          amount: 0,
-          income: !transaction.income,
-          objectivePk: "-1",
-          name: transactionLabel,
-          order: numberOfObjectives,
-          dateCreated: transaction.dateCreated,
-          pinned: false,
-          walletFk: transaction.walletFk,
-          iconName: category.iconName,
-          emojiIconName: category.emojiIconName,
-          colour: category.colour,
-          type: ObjectiveType.loan,
-          archived: false,
-        ),
-        insert: true,
-      );
-      final Objective objectiveJustAdded =
-          await database.getObjectiveFromRowId(rowId);
-      // Set up the initial amount
-      await database.createOrUpdateTransaction(
-        transaction.copyWith(
-          type: Value(null),
-          objectiveLoanFk: Value(objectiveJustAdded.objectivePk),
-          amount: transaction.amount,
-          name: "initial-record".tr(),
-        ),
-      );
-      // Add the first payment/record
-      // Inverse polarity!
-      await database.createOrUpdateTransaction(
-        transaction.copyWith(
-          type: Value(null),
-          objectiveLoanFk: Value(objectiveJustAdded.objectivePk),
-          income: !transaction.income,
-          amount: selectedAmount * (!transaction.income ? 1 : -1),
-          dateCreated: DateTime.now(),
-          walletFk: selectedWalletFk,
-        ),
-        insert: true,
-      );
-    },
-  );
+  if (runBefore != null) await runBefore();
+  return pushRoute(context.mounted ? context : navigatorKey.currentContext,
+      LoanPage(transaction.transactionPk));
 }
 
 Future openRemoveSkipPopup(

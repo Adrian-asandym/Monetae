@@ -32,7 +32,7 @@ import 'package:budget/widgets/framework/popupFramework.dart';
 
 class SelectedTransactionsAppBar extends StatelessWidget {
   const SelectedTransactionsAppBar(
-      {Key? key, required this.pageID, this.enableSettleAllButton = false})
+      {Key? key, required this.pageID})
       : super(key: key);
 
   Future shareSelectedTransactions(
@@ -71,7 +71,6 @@ class SelectedTransactionsAppBar extends StatelessWidget {
   }
 
   final String pageID;
-  final bool enableSettleAllButton;
 
   @override
   Widget build(BuildContext context) {
@@ -232,7 +231,6 @@ class SelectedTransactionsAppBar extends StatelessWidget {
                       SelectedTransactionsAppBarMenu(
                         pageID: pageID,
                         selectedTransactionPks: listOfIDs,
-                        enableSettleAllButton: enableSettleAllButton,
                       )
                     ],
                   ),
@@ -250,12 +248,10 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
   const SelectedTransactionsAppBarMenu(
       {Key? key,
       required this.pageID,
-      required this.enableSettleAllButton,
       required this.selectedTransactionPks})
       : super(key: key);
 
   final String pageID;
-  final bool enableSettleAllButton;
   final List<String> selectedTransactionPks;
 
   Future duplicateTransactions(BuildContext context,
@@ -353,37 +349,6 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                         }
                       },
                     ),
-                    if (enableSettleAllButton)
-                      DropdownItemMenu(
-                        id: "settle-all",
-                        label: "settle-and-collect-all".tr(),
-                        icon: appStateSettings["outlinedIcons"]
-                            ? Icons.check_circle_outline
-                            : Icons.check_circle_rounded,
-                        action: () async {
-                          for (int i = 0;
-                              i < selectedTransactionPks.length;
-                              i++) {
-                            await settleTransactions(
-                              selectedTransactionPks[i],
-                            );
-                          }
-                          openSnackbar(
-                            SnackbarMessage(
-                              icon: appStateSettings["outlinedIcons"]
-                                  ? Icons.check_circle_outline
-                                  : Icons.check_circle_rounded,
-                              title: "settled-and-collected".tr(),
-                              description:
-                                  selectedTransactionPks.length.toString() +
-                                      " " +
-                                      "transactions".tr().toLowerCase(),
-                            ),
-                          );
-                          globalSelectedID.value[pageID] = [];
-                          globalSelectedID.notifyListeners();
-                        },
-                      ),
                     if (globalTransactionsListedOnPageID[pageID] != null)
                       DropdownItemMenu(
                         id: "select-all",
@@ -903,18 +868,6 @@ class EditSelectedTransactionsContainer extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-Future settleTransactions(String transactionPk) async {
-  Transaction transaction = await database.getTransactionFromPk(transactionPk);
-  if (transaction.type == TransactionSpecialType.credit ||
-      transaction.type == TransactionSpecialType.debt) {
-    Transaction transactionNew = transaction.copyWith(
-      //we don't want it to count towards the total - net is zero now
-      paid: false,
-    );
-    await database.createOrUpdateTransaction(transactionNew);
   }
 }
 

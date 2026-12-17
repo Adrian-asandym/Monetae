@@ -1,3 +1,5 @@
+import 'package:budget/loans/loan.dart';
+import 'package:budget/loans/loanPage.dart';
 import 'package:budget/database/generatePreviewData.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
@@ -152,6 +154,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   String? selectedBudgetPk;
   Budget? selectedBudget;
   bool selectedPaid = true;
+  late LoanTerms terms = LoanTerms.read(widget.transaction?.loanTerms);
+  bool get isSimpleLoan => selectedType == TransactionSpecialType.credit ||
+      selectedType == TransactionSpecialType.debt;
   bool selectedBudgetIsShared = false;
   String selectedWalletPk = appStateSettings["selectedWalletPk"];
   bool notesInputFocused = false;
@@ -652,6 +657,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       transactionPk:
           widget.transaction != null ? widget.transaction!.transactionPk : "-1",
       pairedTransactionFk: widget.transaction?.pairedTransactionFk,
+      loanTerms: isSimpleLoan ? terms.encode() : null,
       name: (selectedTitle ?? "").trim(),
       amount: (selectedIncome || selectedAmount == 0 //Prevent negative 0
           ? (selectedAmount ?? 0).abs()
@@ -1199,6 +1205,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                   ),
                 ),
               ),
+              if (isSimpleLoan)
+                LoanTermsTile(terms,
+                  Provider.of<AllWallets>(context).indexedByPk[selectedWalletPk]?.decimals ?? 2,
+                  (value) => setState(() => terms = value)),
               AnimatedExpanded(
                 expand: selectedType == TransactionSpecialType.repetitive ||
                     selectedType == TransactionSpecialType.subscription,

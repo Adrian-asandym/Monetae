@@ -1,29 +1,33 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'dart:convert';
+import 'dart:io';
+import 'package:budget/loans/loan.dart';
+import 'package:budget/loans/loanPage.dart';
+import 'package:easy_localization/src/localization.dart';
+import 'package:easy_localization/src/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    // await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('Choose a monthly rate with a decimal comma in Spanish',
+      (tester) async {
+    Localization.load(const Locale('es'),
+        translations: Translations(jsonDecode(
+            File('assets/translations/generated/es.json').readAsStringSync())));
+    var terms = const LoanTerms();
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: LoanTermsTile(terms, 2, (selected) => terms = selected))));
+    await tester.tap(find.text('Sin interés'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<LoanMode>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tasa mensual').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '2,5');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+    expect(terms.mode, LoanMode.monthly);
+    expect(terms.value, 25000);
   });
 }

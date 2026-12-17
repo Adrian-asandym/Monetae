@@ -252,11 +252,11 @@ bool isTransactionActionDealtWith(Transaction transaction) {
 String getTransactionActionNameFromType(Transaction transaction) {
   return transaction.type == TransactionSpecialType.credit
       ? transaction.paid
-          ? "collect".tr() + "?"
+          ? "loan-history".tr()
           : "collected".tr()
       : transaction.type == TransactionSpecialType.debt
           ? transaction.paid
-              ? "settle".tr() + "?"
+              ? "loan-history".tr()
               : "settled".tr()
           : transaction.income
               ? (transaction.paid

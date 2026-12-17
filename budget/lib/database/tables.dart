@@ -1,3 +1,5 @@
+import 'package:budget/loans/loan.dart';
+import 'package:budget/loans/ledger.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/addBudgetPage.dart';
 import 'package:budget/pages/homePage/homePageLineGraph.dart';
@@ -26,7 +28,7 @@ import 'package:budget/pages/activityPage.dart';
 import 'package:flutter/material.dart' show RangeValues;
 part 'tables.g.dart';
 
-int schemaVersionGlobal = 46;
+int schemaVersionGlobal = 47;
 
 // To update and migrate the database, check the README
 
@@ -307,9 +309,11 @@ class Transactions extends Table {
   BoolColumn get upcomingTransactionNotification =>
       boolean().withDefault(const Constant(true)).nullable()();
   IntColumn get type => intEnum<TransactionSpecialType>().nullable()();
-  // For credit and debts, paid will be true initially, then false when it is received/paid
-  // this is the opposite of what is expected - but taht's because we only want it to count for the totals
-  // until it is recieved/paid off resulting in a net of 0
+  // Monetae keeps the original cash flow paid. Legacy closed loans remain unpaid.
+  TextColumn get loanTerms => text().nullable()();
+  TextColumn get loanParentFk => text().nullable()();
+  TextColumn get loanPaymentId => text().nullable()();
+  BoolColumn get loanInterest => boolean().nullable()();
   BoolColumn get paid => boolean().withDefault(const Constant(false))();
   // If user sets to paid and then un pays it will not create a new transaction
   BoolColumn get createdAnotherFutureTransaction =>
@@ -865,7 +869,7 @@ class FinanceDatabase extends _$FinanceDatabase {
         }
         await migrator.runMigrationSteps(
           from: from,
-          to: to,
+          to: to > 46 ? 46 : to,
           steps: migrationSteps(
             from33To34: (m, schema) async {
               await m.addColumn(schema.wallets, schema.wallets.decimals);
@@ -1166,6 +1170,12 @@ class FinanceDatabase extends _$FinanceDatabase {
             },
           ),
         );
+        if (from < 47) {
+          await migrator.addColumn(transactions, transactions.loanTerms);
+          await migrator.addColumn(transactions, transactions.loanParentFk);
+          await migrator.addColumn(transactions, transactions.loanPaymentId);
+          await migrator.addColumn(transactions, transactions.loanInterest);
+        }
       },
       beforeOpen: (details) async {
         // This code exists because migration 42to43 may have not run correctly...
@@ -5800,9 +5810,7 @@ class FinanceDatabase extends _$FinanceDatabase {
         searchFilters.categoryPks.contains("0")
             ? Constant(true)
             : tbl.categoryFk.equals("0").not();
-    Expression<bool> isNotLoan = tbl.objectiveLoanFk.isNull() &
-        tbl.type.isNotInValues(
-            [TransactionSpecialType.credit, TransactionSpecialType.debt]);
+    Expression<bool> isNotLoan = isOrdinaryFlow(tbl);
     Expression<bool> isIncome = searchFilters.expenseIncome.length <= 0
         ? Constant(true)
         : searchFilters.expenseIncome.contains(ExpenseIncome.income)
@@ -6081,7 +6089,8 @@ class FinanceDatabase extends _$FinanceDatabase {
                       TransactionSpecialType.debt.index
                     ]) |
                     tbl.type.isNull()) &
-                (tbl.objectiveLoanFk.isNull())))
+                tbl.objectiveLoanFk.isNull() &
+                (tbl.loanParentFk.isNull() | tbl.loanInterest.equals(true))))
         : Constant(true);
 
     Expression<bool> includeAddedToObjective = budgetTransactionFilters
@@ -6386,7 +6395,7 @@ class FinanceDatabase extends _$FinanceDatabase {
 
   Expression<bool> onlyShowBasedOnObjectiveLoanFks(
       $TransactionsTable tbl, List<String?>? objectiveLoanFks) {
-    final isNotLoanTransaction = tbl.objectiveLoanFk.isNull() &
+    final isNotLoanTransaction = (tbl.loanParentFk.isNull() | tbl.loanInterest.equals(true)) & tbl.objectiveLoanFk.isNull() &
         (tbl.type.isNull() |
             (tbl.type
                     .equalsNullable(TransactionSpecialType.credit.index)
@@ -6701,12 +6710,15 @@ class FinanceDatabase extends _$FinanceDatabase {
   // remove loans transactions here - we don't want loans to contribute to our other totals, only net
   Expression<bool> onlyShowIfOnlyExpenseAndIncome(
       $TransactionsTable tbl, bool enabled) {
-    return (enabled == false ? Constant(true) : Constant(false)) |
-        ((tbl.objectiveLoanFk.isNull() &
-            tbl.type.isNotInValues(
-                [TransactionSpecialType.credit, TransactionSpecialType.debt]) &
-            tbl.categoryFk.equals("0").not()));
+    return !enabled ? const Constant(true) :
+        isOrdinaryFlow(tbl) & tbl.categoryFk.equals("0").not();
   }
+
+  Expression<bool> isOrdinaryFlow($TransactionsTable tbl) =>
+      tbl.objectiveLoanFk.isNull() &
+      (tbl.loanParentFk.isNull() | tbl.loanInterest.equals(true)) &
+      (tbl.type.isNull() | tbl.type.isNotInValues(
+          [TransactionSpecialType.credit, TransactionSpecialType.debt]));
 
   Stream<TotalWithCount?> watchTotalWithCountOfWallet({
     bool? isIncome = null,
@@ -6882,12 +6894,9 @@ class FinanceDatabase extends _$FinanceDatabase {
   }) {
     List<Stream<TotalWithCount?>> mergedStreams = [];
     for (TransactionWallet wallet in allWallets.list) {
-      final totalAmt = transactions.amount.sum();
-      final totalCount = transactions.transactionPk.count();
+
       final $CategoriesTable subCategories = alias(categories, 'subCategories');
-      final query = selectOnly(transactions)
-        ..addColumns([totalAmt, totalCount])
-        ..join([
+      final query = select(transactions).join([
           innerJoin(categories,
               categories.categoryPk.equalsExp(transactions.categoryFk)),
           leftOuterJoin(subCategories,
@@ -6953,13 +6962,34 @@ class FinanceDatabase extends _$FinanceDatabase {
                           (transactions.objectiveLoanFk.isNotNull() &
                               objectives.income.equals(false))),
         );
-      mergedStreams.add(query.map((row) {
-        // print(row.rawData.data);
-        return TotalWithCount(
-            total: (row.read(totalAmt) ?? 0) *
-                (amountRatioToPrimaryCurrency(allWallets, wallet.currency)),
-            count: row.read(totalCount) ?? 0);
-      }).watchSingle());
+      // Apply the original loan's search and wallet filters before loading its
+      // repayments. The repayment account may be different from this wallet.
+      mergedStreams.add(query.watch().asyncMap((rows) async {
+        final records = rows.map((r)=>r.readTable(transactions)).toList();
+        final ids = records.where((e)=>e.isLoanOrigin).map((e)=>e.transactionPk).toList();
+        final byId = <String,List<Transaction>>{};
+        for (var start=0; start<ids.length; start+=500) {
+          final entries = await (select(transactions)
+            ..where((t)=>t.loanParentFk.isIn(ids.skip(start).take(500)))).get();
+          for (final entry in entries) {
+            (byId[entry.loanParentFk!] ??= []).add(entry);
+          }
+        }
+        var total = 0.0, count = 0;
+        final now = DateTime.now();
+        for (final row in records) {
+          if (row.isLoanOrigin) {
+            final loan = LoanLedger(row,byId[row.transactionPk] ?? [],wallet);
+            final due = loan.balance(now).total;
+            if (due == 0) continue;
+            total += (row.income ? due : -due)/scaleFor(wallet.decimals);
+          } else {
+            total += row.amount;
+          }
+          count++;
+        }
+        return TotalWithCount(total:total * amountRatioToPrimaryCurrency(allWallets,wallet.currency),count:count);
+      }));
     }
     return totalTotalWithCountStream(mergedStreams);
   }

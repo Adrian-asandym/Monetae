@@ -1,3 +1,5 @@
+import 'package:budget/loans/ledger.dart';
+import 'package:budget/loans/loanPage.dart';
 import 'dart:convert';
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
@@ -70,7 +72,7 @@ class TransactionEntryHitBox extends RenderProxyBox {
 }
 
 class TransactionEntryBox extends SingleChildRenderObjectWidget {
-  final String transactionKey;
+  final String? transactionKey;
 
   TransactionEntryBox(
       {required Widget child, required this.transactionKey, Key? key})
@@ -142,7 +144,7 @@ class TransactionEntry extends StatelessWidget {
 
   void selectTransaction(
       Transaction transaction, bool selected, bool isSwiping) {
-    if (allowSelect == false) return;
+    if (allowSelect == false || transaction.ledgerId != null) return;
     if (!selected) {
       globalSelectedID.value[listID ?? "0"]!.add(transaction.transactionPk);
       if (isSwiping) selectingTransactionsActive = 1;
@@ -583,7 +585,7 @@ class TransactionEntry extends StatelessWidget {
           horizontal: getHorizontalPaddingConstrained(context,
               enabled: useHorizontalPaddingConstrained)),
       child: TransactionEntryBox(
-        transactionKey: transaction.transactionPk,
+        transactionKey: transaction.ledgerId == null ? transaction.transactionPk : null,
         child: CollapseFutureTransactions(
           alwaysExpanded: enableFutureTransactionsDivider == false,
           dateToCompare: transaction.dateCreated,
@@ -735,7 +737,9 @@ class TransactionEntry extends StatelessWidget {
                         );
                       },
                       // Open the corresponding loan breakdown page if transaction tapped
-                      openPage: openPage,
+                      openPage: transaction.ledgerId == null
+                          ? openPage
+                          : LoanPage(transaction.ledgerId!),
                     ),
                   );
                   // Only render the visibility detector when we know this transaction entry

@@ -1,3 +1,4 @@
+import 'package:budget/loans/ledger.dart';
 import 'package:budget/colors.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/pages/transactionFilters.dart';
@@ -199,6 +200,7 @@ class _TransactionEntriesState extends State<TransactionEntries> {
           if (loadAll == false)
             data = data.take(widget.initialLoadLimit ?? 30).toList();
           globalTransactionsListedOnPageID[widget.listID ?? ""] = data
+              .where((t) => t.transaction.ledgerId == null)
               .map((t) => t.transaction.transactionPk)
               .take(maxSelectableTransactionsListedOnPage)
               .toList();
@@ -305,7 +307,9 @@ class _TransactionEntriesState extends State<TransactionEntries> {
                             transactionWithCategory.transaction.walletFk));
               }
               if (transactionWithCategory.transaction.paid &&
-                  transactionWithCategory.transaction.categoryFk != "0") {
+                  transactionWithCategory.transaction.categoryFk != "0" &&
+                  (transactionWithCategory.transaction.ledgerId == null ||
+                      transactionWithCategory.transaction.loanInterest == true)) {
                 double amountForDay =
                     transactionWithCategory.transaction.amount *
                         (amountRatioToPrimaryCurrencyGivenPk(

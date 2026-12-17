@@ -1,3 +1,4 @@
+import 'package:budget/loans/loanPage.dart';
 import 'package:budget/colors.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
@@ -143,6 +144,7 @@ class CreditDebtTransactionsState extends State<CreditDebtTransactions>
                       routesToPopAfterDelete: RoutesToPopAfterDelete.One,
                     ),
                     transaction: item,
+                    aboveWidget: item.paid ? LoanStatus(item.transactionPk) : null,
                     listID: "CreditDebt",
                     key: ValueKey(item.transactionPk),
                     transactionAfter:
@@ -448,7 +450,7 @@ class CreditDebtTransactionsState extends State<CreditDebtTransactions>
                                             initialTabIsIncome: false,
                                             showIcons: false,
                                             tabController: _tabController,
-                                            expenseLabel: "one-time".tr(),
+                                            expenseLabel: "loan-tab".tr(),
                                             expenseCustomIcon: Icon(
                                               appStateSettings["outlinedIcons"]
                                                   ? Icons
@@ -558,7 +560,6 @@ class CreditDebtTransactionsState extends State<CreditDebtTransactions>
               },
               selectedTransactionsAppBar: SelectedTransactionsAppBar(
                 pageID: pageId,
-                enableSettleAllButton: true,
               ),
             );
           }),
@@ -576,6 +577,42 @@ class AddLoanPopup extends StatelessWidget {
       title: "add-loan".tr(),
       child: Column(
         children: [
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButtonStacked(
+                  alignStart: true,
+                  alignBeside: true,
+                  padding: EdgeInsetsDirectional.symmetric(
+                      horizontal: 20, vertical: 20),
+                  text: "one-time-loan".tr(),
+                  iconData: appStateSettings["outlinedIcons"]
+                      ? Icons.event_available_outlined
+                      : Icons.event_available_rounded,
+                  onTap: () {
+                    popRoute(context);
+                    pushRoute(
+                      context,
+                      AddTransactionPage(
+                        routesToPopAfterDelete: RoutesToPopAfterDelete.None,
+                        selectedType: selectedTransactionType,
+                      ),
+                    );
+                  },
+                  afterWidget: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ListItem(
+                        "one-time-loan-description-1".tr(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 13),
           Row(
             children: [
               Expanded(
@@ -606,42 +643,6 @@ class AddLoanPopup extends StatelessWidget {
                     children: [
                       ListItem(
                         "long-term-loan-description-1".tr(),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 13),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButtonStacked(
-                  alignStart: true,
-                  alignBeside: true,
-                  padding: EdgeInsetsDirectional.symmetric(
-                      horizontal: 20, vertical: 20),
-                  text: "one-time-loan".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
-                      ? Icons.event_available_outlined
-                      : Icons.event_available_rounded,
-                  onTap: () {
-                    popRoute(context);
-                    pushRoute(
-                      context,
-                      AddTransactionPage(
-                        routesToPopAfterDelete: RoutesToPopAfterDelete.None,
-                        selectedType: selectedTransactionType,
-                      ),
-                    );
-                  },
-                  afterWidget: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ListItem(
-                        "one-time-loan-description-1".tr(),
                       ),
                     ],
                   ),
