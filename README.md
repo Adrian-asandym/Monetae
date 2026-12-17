@@ -1,11 +1,11 @@
-# Monetae para Android · 1.0.0 (1)
+# Monetae para Android · 1.0.0 (2)
 
 Versión de prueba basada en [Cashew 5.4.3](https://github.com/jameskokoska/Cashew/tree/9cfbe50c16d95429891d44faf5f2c77a3abdb93b), de James Kokoska. Conserva la interfaz Flutter de Cashew y modifica la gestión de préstamos directos y deudas. Esta rama independiente, `monetae-v1`, no contiene el proyecto web de `main`.
 
 ## Probar con Juan
 
 1. Crea las cuentas **Efectivo** y **Yape** en soles, con dos decimales. Yape se usa como cuenta contable. La app no se conecta al servicio de pagos.
-2. En **Préstamos**, toca **+** y elige **Préstamo directo**. Selecciona **Presté**, registra S/ 100 en Efectivo, escribe Juan y elige una categoría. Deja **Sin interés** y guarda.
+2. En **Préstamos**, toca **+** y elige **Préstamo directo**. Selecciona **Presté**, registra S/ 100 en Efectivo, escribe Juan y elige una categoría. En la entrada rápida, toca **Continuar** tras indicar el importe. Revisa la cuenta y el sentido del préstamo. Deja **Sin interés** y guarda.
 3. En **Directos**, abre Juan y toca **Registrar cobro**. Selecciona Yape, la fecha y S/ 100. También puedes registrar varios abonos.
 4. Comprueba los cambios de saldo. Efectivo baja S/ 100 y Yape sube S/ 100. El historial muestra los dos movimientos y el préstamo queda **Saldado**. El capital recuperado no aumenta los ingresos.
 5. Para una deuda elige **Me prestaron** y, al devolver dinero, **Registrar pago**.

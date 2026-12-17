@@ -942,6 +942,11 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
     if (mainAndSubcategory.main != null &&
         mainAndSubcategory.ignoredSubcategorySelection == false) {
+      // Keep the loan form open to review direction, account and interest.
+      if (isSimpleLoan) {
+        selectAmountPopup(nextLabel: "continue".tr());
+        return;
+      }
       selectAmountPopup(
         next: () async {
           await addTransaction();
